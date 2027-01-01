@@ -362,7 +362,7 @@ def average_recall_at_avg_proposals(ground_truth,
             true_positives_temporal_iou = score >= temporal_iou
             # Get number of proposals as a percentage of total retrieved.
             pcn_proposals = np.minimum(
-                (score.shape[1] * pcn_list).astype(np.int), score.shape[1])
+                (score.shape[1] * pcn_list).astype(int), score.shape[1])
 
             for j, num_retrieved_proposals in enumerate(pcn_proposals):
                 # Compute the number of matches
@@ -381,7 +381,8 @@ def average_recall_at_avg_proposals(ground_truth,
     proposals_per_video = pcn_list * (
         float(total_num_retrieved_proposals) / total_num_videos)
     # Get AUC
-    area_under_curve = np.trapz(avg_recall, proposals_per_video)
+    integrate = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
+    area_under_curve = integrate(avg_recall, proposals_per_video)
     auc = 100. * float(area_under_curve) / proposals_per_video[-1]
     return recall, avg_recall, proposals_per_video, auc
 
